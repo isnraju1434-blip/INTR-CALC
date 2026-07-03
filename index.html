@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Interest</title>
+<style>
+  :root {
+    --bg: #000000;
+    --card: #1C1C1E;
+    --card2: #2C2C2E;
+    --sep: rgba(84,84,88,0.6);
+    --label: #FFFFFF;
+    --secondary: #98989E;
+    --tertiary: #636366;
+    --green: #30D158;
+    --blue: #0A84FF;
+    --orange: #FF9F0A;
+    --track: #39393D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--label);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  .wrap { width: 100%; max-width: 430px; }
+
+  /* iOS large title */
+  .large-title {
+    font-size: 34px; font-weight: 700; letter-spacing: .01em;
+    padding: 8px 4px 2px;
+  }
+  .subtitle { font-size: 15px; color: var(--secondary); padding: 0 4px 16px; }
+
+  /* iOS segmented control */
+  .seg {
+    display: flex; background: var(--card);
+    border-radius: 9px; padding: 2px; margin-bottom: 20px;
+    position: relative;
+  }
+  .seg button {
+    flex: 1; padding: 8px 0; border: none; border-radius: 7px;
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    background: transparent; color: var(--label); cursor: pointer;
+    transition: background .15s;
+  }
+  .seg button.active {
+    background: #636366; font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,.35);
+  }
+
+  /* grouped inset card */
+  .group-label {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .03em;
+    color: var(--secondary); padding: 0 16px 7px;
+  }
+  .card {
+    background: var(--card); border-radius: 12px;
+    margin-bottom: 24px; overflow: hidden;
+  }
+  .row { padding: 12px 16px 14px; position: relative; }
+  .row + .row::before {
+    content: ""; position: absolute; top: 0; left: 16px; right: 0;
+    height: 0.5px; background: var(--sep);
+  }
+  .row-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; min-height: 32px;
+  }
+  .row-label { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+  .row-sub { font-size: 12px; color: var(--secondary); margin-top: 1px; }
+
+  /* value text boxes */
+  .val-wrap { display: flex; align-items: center; gap: 5px; }
+  .unit { font-size: 15px; color: var(--secondary); }
+  .val-box {
+    font-family: inherit; font-size: 17px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--card2); border: none; border-radius: 8px;
+    color: var(--blue); text-align: right; padding: 6px 10px; width: 130px;
+  }
+  .val-box:focus { outline: 2px solid var(--blue); }
+  .val-box:disabled { color: var(--tertiary); }
+  .val-box.sm { width: 84px; }
+
+  /* iOS slider */
+  .slider-track { position: relative; height: 28px; }
+  .rail, .fill { position: absolute; top: 13px; height: 3px; border-radius: 1.5px; }
+  .rail { left: 0; right: 0; background: var(--track); }
+  .fill { left: 0; background: var(--green); }
+  input[type=range] {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    -webkit-appearance: none; appearance: none; background: transparent;
+    margin: 0; cursor: pointer; touch-action: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 27px; height: 27px; border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 3px 8px rgba(0,0,0,.35), 0 0 0 0.5px rgba(0,0,0,.1);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 27px; height: 27px; border-radius: 50%; border: none;
+    background: #FFFFFF;
+    box-shadow: 0 3px 8px rgba(0,0,0,.35);
+  }
+  input[type=range]:disabled::-webkit-slider-thumb { background: var(--tertiary); }
+  .ticks {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--tertiary); margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .row.off .slider-track, .row.off .ticks, .row.off .val-wrap { opacity: .35; }
+
+  /* iOS switch */
+  .switch { position: relative; width: 51px; height: 31px; flex: none; cursor: pointer; }
+  .switch input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; margin: 0; cursor: pointer; z-index: 2;
+    -webkit-appearance: none; appearance: none;
+  }
+  .knob {
+    position: absolute; inset: 0; border-radius: 16px;
+    background: var(--track); transition: background .2s;
+  }
+  .knob::before {
+    content: ""; position: absolute; width: 27px; height: 27px;
+    left: 2px; top: 2px; border-radius: 50%;
+    background: #FFFFFF; transition: transform .2s;
+    box-shadow: 0 3px 8px rgba(0,0,0,.35);
+  }
+  .switch input:checked + .knob { background: var(--green); }
+  .switch input:checked + .knob::before { transform: translateX(20px); }
+  .switch.locked { opacity: .45; pointer-events: none; }
+
+  /* hero */
+  .hero {
+    background: var(--card); border-radius: 12px;
+    padding: 18px 16px; margin-bottom: 10px; text-align: center;
+  }
+  .hero-label { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--secondary); }
+  .hero-value {
+    font-size: 44px; font-weight: 700; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums; margin-top: 2px;
+  }
+  .hero-sub { font-size: 13px; color: var(--secondary); margin-top: 2px; }
+  .bar {
+    margin-top: 16px; height: 8px; border-radius: 4px; overflow: hidden;
+    display: flex; background: var(--card2);
+  }
+  .bar .p { background: var(--green); transition: width .25s ease; }
+  .bar .i { background: var(--orange); transition: width .25s ease; }
+  .legend {
+    display: flex; justify-content: space-between;
+    font-size: 12px; margin-top: 8px; color: var(--secondary);
+  }
+
+  /* results list */
+  .results { background: var(--card); border-radius: 12px; overflow: hidden; margin-bottom: 16px; }
+  .r-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 13px 16px; position: relative;
+  }
+  .r-row + .r-row::before {
+    content: ""; position: absolute; top: 0; left: 16px; right: 0;
+    height: 0.5px; background: var(--sep);
+  }
+  .r-label { font-size: 16px; display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 5px; flex: none; }
+  .r-value { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .foot {
+    font-size: 13px; color: var(--tertiary); text-align: center;
+    padding: 0 24px; line-height: 1.45;
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="large-title">Interest</div>
+  <div class="subtitle">Indian Rupees (₹)</div>
+
+  <div class="seg" id="modes">
+    <button data-mode="simple" class="active">Simple</button>
+    <button data-mode="compound">Compound</button>
+    <button data-mode="emi">EMI</button>
+  </div>
+
+  <div class="group-label">Inputs</div>
+  <div class="card">
+    <div class="row">
+      <div class="row-head">
+        <span class="row-label" id="amtLabel">Loan Amount</span>
+        <span class="val-wrap"><span class="unit">₹</span><input class="val-box" id="amtVal" type="text" inputmode="numeric" aria-label="Amount in rupees"></span>
+      </div>
+      <div class="slider-track">
+        <div class="rail"></div><div class="fill" id="amtFill"></div>
+        <input type="range" id="amt" min="25000" max="10000000" step="25000" value="500000" aria-label="Amount">
+      </div>
+      <div class="ticks"><span>₹25K</span><span>₹1 Cr</span></div>
+    </div>
+
+    <div class="row">
+      <div class="row-head">
+        <span class="row-label">Interest Rate</span>
+        <span class="val-wrap"><input class="val-box sm" id="rateVal" type="text" inputmode="decimal" aria-label="Interest rate percent"><span class="unit">% p.a.</span></span>
+      </div>
+      <div class="slider-track">
+        <div class="rail"></div><div class="fill" id="rateFill"></div>
+        <input type="range" id="rate" min="1" max="36" step="0.25" value="8.5" aria-label="Interest rate">
+      </div>
+      <div class="ticks"><span>1%</span><span>36%</span></div>
+    </div>
+
+    <div class="row" id="durBlock">
+      <div class="row-head">
+        <span class="row-label">Duration
+          <label class="switch" id="durSwitch"><input type="checkbox" id="durOn" checked aria-label="Include duration"><span class="knob"></span></label>
+        </span>
+        <span class="val-wrap"><input class="val-box sm" id="durVal" type="text" inputmode="numeric" aria-label="Duration in months"><span class="unit" id="durHint">mo</span></span>
+      </div>
+      <div class="slider-track">
+        <div class="rail"></div><div class="fill" id="durFill"></div>
+        <input type="range" id="dur" min="1" max="360" step="1" value="60" aria-label="Duration">
+      </div>
+      <div class="ticks"><span>1 mo</span><span>30 yrs</span></div>
+    </div>
+  </div>
+
+  <div class="group-label">Result</div>
+  <div class="hero">
+    <div class="hero-label" id="heroLabel">Monthly EMI</div>
+    <div class="hero-value" id="heroVal"></div>
+    <div class="hero-sub" id="heroSub"></div>
+    <div class="bar"><div class="p" id="barP"></div><div class="i" id="barI"></div></div>
+    <div class="legend">
+      <span>Principal <span id="pPct"></span></span>
+      <span>Interest <span id="iPct"></span></span>
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="r-row">
+      <span class="r-label"><span class="dot" style="background:var(--blue)"></span>Total</span>
+      <span class="r-value" id="rTotal"></span>
+    </div>
+    <div class="r-row">
+      <span class="r-label"><span class="dot" style="background:var(--green)"></span>Principal</span>
+      <span class="r-value" id="rPrin"></span>
+    </div>
+    <div class="r-row">
+      <span class="r-label"><span class="dot" style="background:var(--orange)"></span>Interest</span>
+      <span class="r-value" id="rInt" style="color:var(--orange)"></span>
+    </div>
+  </div>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+  var mode = "simple";
+
+  function fmtINR(n) { return "₹" + Math.round(n).toLocaleString("en-IN"); }
+
+  function fmtShort(n) {
+    if (n >= 1e7) return "₹" + (n / 1e7).toFixed(n % 1e7 === 0 ? 0 : 2) + " Cr";
+    if (n >= 1e5) return "₹" + (n / 1e5).toFixed(n % 1e5 === 0 ? 0 : 1) + " L";
+    if (n >= 1e3) return "₹" + (n / 1e3).toFixed(0) + "K";
+    return "₹" + Math.round(n);
+  }
+
+  function fmtDuration(m) {
+    var y = Math.floor(m / 12), r = m % 12;
+    if (y === 0) return r + " mo";
+    if (r === 0) return y + " yr" + (y > 1 ? "s" : "");
+    return y + " yr " + r + " mo";
+  }
+
+  function el(id) { return document.getElementById(id); }
+
+  function setFill(input, fill) {
+    var min = +input.min, max = +input.max, v = +input.value;
+    fill.style.width = ((v - min) / (max - min) * 100) + "%";
+  }
+
+  function update(skipBox) {
+    var P = +el("amt").value;
+    var R = +el("rate").value;
+    var M = +el("dur").value;
+    var years = M / 12;
+
+    setFill(el("amt"), el("amtFill"));
+    setFill(el("rate"), el("rateFill"));
+    setFill(el("dur"), el("durFill"));
+
+    if (skipBox !== "amt" && document.activeElement !== el("amtVal"))
+      el("amtVal").value = Math.round(P).toLocaleString("en-IN");
+    if (skipBox !== "rate" && document.activeElement !== el("rateVal"))
+      el("rateVal").value = R.toFixed(2);
+    if (skipBox !== "dur" && document.activeElement !== el("durVal"))
+      el("durVal").value = M;
+    el("durHint").textContent = "mo (" + fmtDuration(M) + ")";
+    el("amtLabel").textContent = mode === "emi" ? "Loan Amount" : "Amount";
+
+    if (mode === "emi") el("durOn").checked = true;
+    var durOn = el("durOn").checked || mode === "emi";
+    el("durBlock").classList.toggle("off", !durOn);
+    el("durSwitch").classList.toggle("locked", mode === "emi");
+    el("dur").disabled = !durOn;
+    el("durVal").disabled = !durOn;
+
+    var interest, total, emi = 0;
+    if (mode === "emi") {
+      var r = R / 12 / 100;
+      emi = r === 0 ? P / M : P * r * Math.pow(1 + r, M) / (Math.pow(1 + r, M) - 1);
+      total = emi * M;
+      interest = total - P;
+    } else if (!durOn) {
+      interest = P * R / 100;
+      total = P + interest;
+    } else if (mode === "simple") {
+      interest = P * R * years / 100;
+      total = P + interest;
+    } else {
+      interest = P * (Math.pow(1 + R / 100, years) - 1);
+      total = P + interest;
+    }
+
+    var iShare = total > 0 ? interest / total * 100 : 0;
+
+    el("heroLabel").textContent = mode === "emi" ? "Monthly EMI" : "Total Amount";
+    el("heroVal").textContent = mode === "emi" ? fmtINR(emi) : fmtINR(total);
+    el("heroSub").textContent = mode === "emi"
+      ? M + " payments over " + fmtDuration(M)
+      : (!durOn
+        ? "Flat interest at " + R.toFixed(2) + "% · duration off"
+        : "≈ " + fmtShort(total) + " after " + fmtDuration(M));
+
+    el("barP").style.width = (100 - iShare) + "%";
+    el("barI").style.width = iShare + "%";
+    el("pPct").textContent = (100 - iShare).toFixed(0) + "%";
+    el("iPct").textContent = iShare.toFixed(0) + "%";
+
+    el("rTotal").textContent = fmtINR(total);
+    el("rPrin").textContent = fmtINR(P);
+    el("rInt").textContent = fmtINR(interest);
+
+    el("foot").textContent = (durOn
+      ? "Type exact values or drag the sliders. Sliders snap to ₹25,000, 0.25% and 1-month steps."
+      : "Duration off — interest = amount × rate.")
+      + (mode === "emi" ? " EMI uses monthly reducing-balance interest." : "");
+  }
+
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  el("amt").addEventListener("input", function () { update(); });
+  el("rate").addEventListener("input", function () { update(); });
+  el("dur").addEventListener("input", function () { update(); });
+  el("durOn").addEventListener("change", function () { update(); });
+
+  function bindBox(boxId, sliderId, parse) {
+    var box = el(boxId), slider = el(sliderId);
+    box.addEventListener("input", function () {
+      var v = parse(box.value);
+      if (isNaN(v)) return;
+      slider.value = clamp(v, +slider.min, +slider.max);
+      update(sliderId);
+    });
+    box.addEventListener("blur", function () {
+      var v = parse(box.value);
+      if (isNaN(v)) v = +slider.value;
+      slider.value = clamp(v, +slider.min, +slider.max);
+      update();
+    });
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") box.blur();
+    });
+  }
+
+  bindBox("amtVal", "amt", function (s) { return parseFloat(s.replace(/[^0-9.]/g, "")); });
+  bindBox("rateVal", "rate", function (s) { return parseFloat(s.replace(/[^0-9.]/g, "")); });
+  bindBox("durVal", "dur", function (s) { return Math.round(parseFloat(s.replace(/[^0-9.]/g, ""))); });
+
+  el("modes").addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    mode = btn.dataset.mode;
+    var btns = el("modes").querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.remove("active");
+    btn.classList.add("active");
+    update();
+  });
+
+  update();
+</script>
+</body>
+</html>
